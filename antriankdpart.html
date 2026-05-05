@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistem Antrian Perusahaan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f4f6f8;
+    }
+    .container { margin-top: 40px; }
+    .number {
+      font-size: 70px;
+      margin: 15px;
+      color: #007bff;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 250px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin: 5px;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      margin: 8px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .ambil { background: green; color: white; }
+    .panggil { background: orange; color: white; }
+    .reset { background: red; color: white; }
+
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      width: 60%;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Sistem Antrian Perusahaan</h1>
+
+  <input type="text" id="namaPerusahaan" placeholder="Nama perusahaan">
+
+  <br>
+  <button class="ambil" onclick="ambilNomor()">Ambil Nomor</button>
+  <button class="panggil" onclick="panggilNomor()">Panggil Berikutnya</button>
+
+  <br>
+  <input type="password" id="passwordReset" placeholder="Password PIC untuk reset">
+  <button class="reset" onclick="resetAntrian()">Reset (PIC Only)</button>
+
+  <h3>Nomor Saat Ini</h3>
+  <div class="number" id="currentNumber">0</div>
+  <div id="currentCompany"></div>
+
+  <h3>Daftar Antrian</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Perusahaan</th>
+      </tr>
+    </thead>
+    <tbody id="listAntrian"></tbody>
+  </table>
+</div>
+
+<script>
+  let antrian = [];
+  let nomorSekarang = 0;
+
+  // 🔐 PASSWORD PIC
+  const PASSWORD = "12345";
+
+  function ambilNomor() {
+    let nama = document.getElementById("namaPerusahaan").value;
+
+    if (nama === "") {
+      alert("Nama perusahaan harus diisi!");
+      return;
+    }
+
+    let nomor = antrian.length + 1;
+    antrian.push({ nomor: nomor, nama: nama });
+
+    updateTable();
+    cetakStruk(nomor, nama);
+
+    document.getElementById("namaPerusahaan").value = "";
+  }
+
+  function panggilNomor() {
+    if (nomorSekarang < antrian.length) {
+      let data = antrian[nomorSekarang];
+      nomorSekarang++;
+
+      document.getElementById("currentNumber").innerText = data.nomor;
+      document.getElementById("currentCompany").innerText = data.nama;
+    } else {
+      alert("Tidak ada antrian!");
+    }
+  }
+
+  function resetAntrian() {
+    let inputPass = document.getElementById("passwordReset").value;
+
+    if (inputPass !== PASSWORD) {
+      alert("Password salah! Hanya PIC yang bisa reset.");
+      return;
+    }
+
+    if (!confirm("Yakin mau reset semua antrian?")) return;
+
+    antrian = [];
+    nomorSekarang = 0;
+
+    document.getElementById("currentNumber").innerText = 0;
+    document.getElementById("currentCompany").innerText = "";
+    document.getElementById("passwordReset").value = "";
+
+    updateTable();
+    alert("Antrian berhasil direset");
+  }
+
+  function updateTable() {
+    let table = document.getElementById("listAntrian");
+    table.innerHTML = "";
+
+    antrian.forEach(item => {
+      let row = `<tr>
+        <td>${item.nomor}</td>
+        <td>${item.nama}</td>
+      </tr>`;
+      table.innerHTML += row;
+    });
+  }
+
+  function cetakStruk(nomor, nama) {
+    let waktu = new Date().toLocaleString();
+
+    let struk = `
+      <html>
+      <head>
+        <title>Struk</title>
+        <style>
+          body { font-family: monospace; text-align:center; }
+        </style>
+      </head>
+      <body>
+        <h2>STRUK ANTRIAN</h2>
+        <hr>
+        <p>No: <b>${nomor}</b></p>
+        <p><b>${nama}</b></p>
+        <p>${waktu}</p>
+        <hr>
+        <p>Terima kasih</p>
+      </body>
+      </html>
+    `;
+
+    let win = window.open('', '', 'width=300,height=400');
+    win.document.write(struk);
+    win.document.close();
+    win.print();
+  }
+</script>
+
+</body>
+</html>
